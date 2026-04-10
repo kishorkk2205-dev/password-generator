@@ -45,7 +45,12 @@ button:hover {
   opacity: 0.8;
 }
 
+/* Strength colors */
 #strength {
   margin-top: 10px;
   font-weight: bold;
 }
+
+.weak { color: red; }
+.medium { color: orange; }
+.strong { color: limegreen; }

@@ -1,6 +1,7 @@
 const passwordField = document.getElementById("password");
 const lengthSlider = document.getElementById("length");
 const lengthValue = document.getElementById("lengthValue");
+const strengthText = document.getElementById("strength");
 
 lengthSlider.addEventListener("input", () => {
   lengthValue.textContent = lengthSlider.value;
@@ -12,7 +13,7 @@ function generatePassword() {
   const lower = document.getElementById("lowercase").checked;
   const number = document.getElementById("numbers").checked;
   const symbol = document.getElementById("symbols").checked;
-  const personal = document.getElementById("personal").value;
+  const keyword = document.getElementById("keyword").value;
 
   if (!upper && !lower && !number && !symbol) {
     alert("Select at least one option!");
@@ -27,57 +28,49 @@ function generatePassword() {
 
   let password = "";
 
+  // Generate random part
   for (let i = 0; i < length; i++) {
     password += chars[Math.floor(Math.random() * chars.length)];
   }
 
-  // 🔒 Securely mix personal keyword
-  if (personal) {
-    let transformed = personal
-      .split("")
-      .map(c => String.fromCharCode(c.charCodeAt(0) + 2)) // obfuscate
-      .join("");
-
-    password += transformed;
-    password = shuffle(password);
-    password = password.substring(0, length);
+  // Add keyword directly (simple version)
+  if (keyword) {
+    password = password.substring(0, length - keyword.length) + keyword;
   }
 
   passwordField.value = password;
   checkStrength(password);
 }
 
-function shuffle(str) {
-  return str.split("").sort(() => Math.random() - 0.5).join("");
-}
-
 function copyPassword() {
-  navigator.clipboard.writeText(passwordField.value);
-  alert("Copied!");
+  passwordField.select();
+  document.execCommand("copy");
+  strengthText.textContent = "Copied!";
 }
 
 function resetFields() {
   passwordField.value = "";
-  document.getElementById("personal").value = "";
-  document.getElementById("strength").textContent = "Strength: -";
+  document.getElementById("keyword").value = "";
+  strengthText.textContent = "Strength: -";
 }
 
 function checkStrength(password) {
-  let strength = "Weak";
+  let strength = 0;
 
-  if (password.length > 10 && /[A-Z]/.test(password) && /\d/.test(password)) {
-    strength = "Medium";
-  }
+  if (password.length >= 8) strength++;
+  if (/[A-Z]/.test(password)) strength++;
+  if (/[a-z]/.test(password)) strength++;
+  if (/\d/.test(password)) strength++;
+  if (/[^A-Za-z0-9]/.test(password)) strength++;
 
-  if (
-    password.length > 12 &&
-    /[A-Z]/.test(password) &&
-    /[a-z]/.test(password) &&
-    /\d/.test(password) &&
-    /[^A-Za-z0-9]/.test(password)
-  ) {
-    strength = "Strong";
-  }
+  let result = "Weak";
+  if (strength >= 4) result = "Medium";
+  if (strength >= 5) result = "Strong";
 
-  document.getElementById("strength").textContent = "Strength: " + strength;
+  strengthText.textContent = "Strength: " + result;
+
+  strengthText.className = "";
+  if (result === "Weak") strengthText.classList.add("weak");
+  if (result === "Medium") strengthText.classList.add("medium");
+  if (result === "Strong") strengthText.classList.add("strong");
 }
