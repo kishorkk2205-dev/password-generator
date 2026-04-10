@@ -1,3 +1,4 @@
+console.log("JS working");
 const passwordField = document.getElementById("password");
 const lengthSlider = document.getElementById("length");
 const lengthValue = document.getElementById("lengthValue");
@@ -35,7 +36,14 @@ function generatePassword() {
 
   // Add keyword directly (simple version)
   if (keyword) {
-    password = password.substring(0, length - keyword.length) + keyword;
+    if (keyword && keyword.length < length) {
+  let randomPos = Math.floor(Math.random() * (length - keyword.length));
+
+  password =
+    password.substring(0, randomPos) +
+    keyword +
+    password.substring(randomPos + keyword.length);
+}
   }
 
   passwordField.value = password;
